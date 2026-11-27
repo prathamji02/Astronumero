@@ -286,8 +286,20 @@ export const MultiChartOverview: React.FC<Props> = ({ data, onOpenCompare }) => 
 
         {/* Level 1 From/To Year Filter Bar (only when in overview) */}
         {drillLevel === 'overview' && (
-          <div className="pt-2 border-t border-slate-100 dark:border-navy-800 flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
-            <span>Date Of Birth: <strong className="font-mono text-slate-900 dark:text-white">{data.birthInput.dateOfBirth}T00:00:00Z</strong></span>
+          <div className="pt-2 border-t border-slate-100 dark:border-navy-800 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-slate-600 dark:text-slate-400">
+            <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
+              <span>Date Of Birth:</span>
+              <strong className="font-mono text-slate-900 dark:text-white">
+                {formatToDDMMYYYY(data.birthInput.dateOfBirth) || data.birthInput.dateOfBirth}
+              </strong>
+              <span className="mx-2 sm:mx-3 text-slate-300 dark:text-slate-600 font-normal">|</span>
+              <span>Time:</span>
+              <strong className="font-mono text-slate-900 dark:text-white">
+                {data.birthInput.timeOfBirth
+                  ? (data.birthInput.timeOfBirth.length === 5 ? `${data.birthInput.timeOfBirth}:00` : data.birthInput.timeOfBirth)
+                  : '00:00:00Z'}
+              </strong>
+            </div>
             <div className="flex items-center gap-2">
               <span>From Year:</span>
               <input

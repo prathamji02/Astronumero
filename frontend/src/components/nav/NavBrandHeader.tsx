@@ -24,10 +24,10 @@ export const NavBrandHeader: React.FC<Props> = ({
         <img
           src="/logo.jpg"
           alt="TalktoNakshatra Logo"
-          className="w-9 h-9 rounded-xl object-cover border border-amber-500/40 shadow-sm group-hover:scale-105 transition"
+          className="w-12 h-12 rounded-xl object-cover border-2 border-amber-500/50 shadow-md group-hover:scale-105 transition"
         />
         <div>
-          <div className="text-slate-900 dark:text-white font-black text-sm tracking-tight leading-tight">
+          <div className="text-slate-900 dark:text-white font-black text-base tracking-tight leading-tight">
             Talkto<span className="text-amber-500 dark:text-amber-400">Nakshatra</span>
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase">

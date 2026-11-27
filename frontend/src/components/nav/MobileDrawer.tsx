@@ -47,18 +47,18 @@ export const MobileDrawer: React.FC<Props> = ({
       >
         <div className="space-y-3">
           {/* Drawer Top Header */}
-          <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-navy-800">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-navy-800">
+            <div className="flex items-center gap-3">
               <img
                 src="/logo.jpg"
-                alt="Logo"
-                className="w-8 h-8 rounded-lg object-cover border border-amber-500/40"
+                alt="TalktoNakshatra Logo"
+                className="w-12 h-12 rounded-xl object-cover border-2 border-amber-500/50 shadow-md"
               />
               <div>
-                <span className="font-bold text-slate-900 dark:text-white text-xs block leading-tight">
+                <span className="font-black text-slate-900 dark:text-white text-sm block leading-tight">
                   Talkto<span className="text-amber-500 dark:text-amber-400">Nakshatra</span>
                 </span>
-                <span className="text-[10px] text-slate-500 dark:text-slate-400">Navigation Menu</span>
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">Navigation Menu</span>
               </div>
             </div>
             <button

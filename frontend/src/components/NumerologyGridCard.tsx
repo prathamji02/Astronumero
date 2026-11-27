@@ -11,37 +11,37 @@ interface Props {
 const SOURCE_LABELS: Record<string, { label: string; badgeClass: string; desc: string }> = {
   natal: {
     label: 'Natal',
-    badgeClass: 'bg-sky-950 text-sky-300 border-sky-800',
+    badgeClass: 'bg-sky-50 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border-sky-300 dark:border-sky-800',
     desc: 'From birth date digits',
   },
   basic: {
     label: 'Mulank',
-    badgeClass: 'bg-emerald-950 text-emerald-300 border-emerald-800',
+    badgeClass: 'bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
     desc: 'Basic Number from birth day',
   },
   destiny: {
     label: 'Bhagyank',
-    badgeClass: 'bg-amber-950 text-amber-300 border-amber-800',
+    badgeClass: 'bg-amber-50 dark:bg-amber-950 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800',
     desc: 'Destiny Number from full DOB',
   },
   mahadasha: {
     label: 'Mahadasha',
-    badgeClass: 'bg-purple-950 text-purple-300 border-purple-800',
+    badgeClass: 'bg-purple-50 dark:bg-purple-950 text-purple-900 dark:text-purple-300 border-purple-300 dark:border-purple-800',
     desc: 'Active Mahadasha planetary cycle',
   },
   personal_year: {
     label: 'Pers. Year',
-    badgeClass: 'bg-yellow-950 text-yellow-300 border-yellow-800',
+    badgeClass: 'bg-yellow-50 dark:bg-yellow-950 text-yellow-900 dark:text-yellow-300 border-yellow-300 dark:border-yellow-800',
     desc: 'Active Personal Year number',
   },
   pratyantar: {
     label: 'Pratyantar',
-    badgeClass: 'bg-teal-950 text-teal-300 border-teal-800',
+    badgeClass: 'bg-teal-50 dark:bg-teal-950 text-teal-900 dark:text-teal-300 border-teal-300 dark:border-teal-800',
     desc: 'Active Pratyantar period',
   },
   day_lord: {
     label: 'Day Lord',
-    badgeClass: 'bg-rose-950 text-rose-300 border-rose-800',
+    badgeClass: 'bg-rose-50 dark:bg-rose-950 text-rose-900 dark:text-rose-300 border-rose-300 dark:border-rose-800',
     desc: 'Active Daily Day Lord number',
   },
 };
@@ -59,18 +59,18 @@ export const NumerologyGridCard: React.FC<Props> = ({ grid, title, subtitle, dat
   }
 
   return (
-    <div className="bg-navy-900 border border-navy-700/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
+    <div className="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700/80 rounded-2xl p-6 sm:p-7 shadow-sm dark:shadow-xl relative overflow-hidden">
       {/* Decorative ambient gradient */}
       <div className="absolute -top-24 -right-24 w-60 h-60 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -left-24 w-60 h-60 bg-gold-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6 border-b border-navy-800 pb-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6 border-b border-slate-200 dark:border-navy-800 pb-4">
         <div>
-          <h3 className="text-xl font-bold text-white tracking-wide">{title}</h3>
-          {subtitle && <p className="text-sm text-slate-400 mt-0.5">{subtitle}</p>}
+          <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-wide">{title}</h3>
+          {subtitle && <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
         </div>
         {dateRange && (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-navy-800 text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-navy-800 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">
             {dateRange}
           </span>
         )}
@@ -116,26 +116,24 @@ export const NumerologyGridCard: React.FC<Props> = ({ grid, title, subtitle, dat
             <div
               key={cell.positionNumber}
               tabIndex={0}
-              className={`min-h-[110px] sm:min-h-[128px] rounded-xl p-3 flex flex-col justify-between border transition-all duration-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none ${
-                hasNumbers
-                  ? 'bg-navy-800/90 border-navy-600 shadow-inner'
-                  : 'bg-navy-950/60 border-navy-800/60'
-              }`}
-              aria-label={`Position ${cell.positionNumber}: ${
-                hasNumbers
+              className={`min-h-[110px] sm:min-h-[128px] rounded-2xl p-3 flex flex-col justify-between border transition-all duration-200 focus:ring-2 focus:ring-emerald-400 focus:outline-none ${hasNumbers
+                  ? 'bg-slate-50 dark:bg-navy-800/90 border-slate-300 dark:border-navy-600 shadow-sm'
+                  : 'bg-slate-100/50 dark:bg-navy-950/60 border-slate-200 dark:border-navy-800/60'
+                }`}
+              aria-label={`Position ${cell.positionNumber}: ${hasNumbers
                   ? `${cell.items.length} occurrence(s) of number ${cell.positionNumber}: ${cell.items
-                      .map((i) => SOURCE_LABELS[i.source]?.label)
-                      .join(', ')}`
+                    .map((i) => SOURCE_LABELS[i.source]?.label)
+                    .join(', ')}`
                   : 'Empty cell'
-              }`}
+                }`}
             >
               {/* Header: fixed position number watermark */}
               <div className="flex justify-between items-center text-xs sm:text-sm font-mono">
-                <span className="text-slate-500 font-semibold" title={`Fixed Grid Position ${cell.positionNumber}`}>
+                <span className="text-slate-400 dark:text-slate-500 font-semibold" title={`Fixed Grid Position ${cell.positionNumber}`}>
                   #{cell.positionNumber}
                 </span>
                 {hasNumbers && (
-                  <span className="text-[11px] sm:text-xs text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-900">
+                  <span className="text-[11px] sm:text-xs text-emerald-800 dark:text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-900">
                     ×{cell.items.length}
                   </span>
                 )}
@@ -144,11 +142,11 @@ export const NumerologyGridCard: React.FC<Props> = ({ grid, title, subtitle, dat
               {/* Digits Display: preserves all repeated occurrences (e.g. 44, 888) */}
               <div className="text-center my-auto py-1">
                 {hasNumbers ? (
-                  <div className="text-3xl sm:text-4xl font-extrabold tracking-wider text-white">
+                  <div className="text-3xl sm:text-4xl font-extrabold tracking-wider text-slate-900 dark:text-white">
                     {cell.items.map((i) => i.value).join('')}
                   </div>
                 ) : (
-                  <div className="text-slate-500 text-base font-medium tracking-widest">—</div>
+                  <div className="text-slate-400 dark:text-slate-500 text-base font-medium tracking-widest">—</div>
                 )}
               </div>
 
@@ -157,7 +155,7 @@ export const NumerologyGridCard: React.FC<Props> = ({ grid, title, subtitle, dat
                 {cell.items.map((item, idx) => {
                   const meta = SOURCE_LABELS[item.source] || {
                     label: item.source,
-                    badgeClass: 'bg-slate-800 text-slate-300 border-slate-700',
+                    badgeClass: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700',
                   };
                   return (
                     <span
@@ -176,10 +174,10 @@ export const NumerologyGridCard: React.FC<Props> = ({ grid, title, subtitle, dat
       </div>
 
       {/* Legend */}
-      <div className="mt-6 pt-4 border-t border-navy-800 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-400">
-        <span className="font-semibold text-slate-300">Source Legend:</span>
+      <div className="mt-6 pt-4 border-t border-slate-200 dark:border-navy-800 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+        <span className="font-semibold text-slate-700 dark:text-slate-300">Source Legend:</span>
         {Object.entries(SOURCE_LABELS).map(([key, meta]) => (
-          <span key={key} className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded border text-[11px] ${meta.badgeClass}`}>
+          <span key={key} className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border text-[11px] sm:text-xs font-medium ${meta.badgeClass}`}>
             <span className="w-1.5 h-1.5 rounded-full bg-current" />
             {meta.label}
           </span>

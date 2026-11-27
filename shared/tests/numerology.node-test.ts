@@ -122,6 +122,31 @@ describe('4. Natal Grid (Section 9.3)', () => {
     assert.equal(cell5?.items.length, 1); // Only 1 occurrence of 5 (not duplicated)
     assert.equal(cell5?.items[0].source, 'natal');
   });
+
+  it('does NOT duplicate Basic Number for 10th, 20th, and 30th of month (Rule 3)', () => {
+    // DOB 1994-08-10: Day is 10. Date digits include 1. Basic number = 1 + 0 = 1.
+    // Basic number 1 must NOT be added again since it matches the date digit 1.
+    const res10 = calculateNatalGrid({ fullName: 'Day 10 User', dateOfBirth: '1994-08-10' });
+    const basicItems10 = res10.finalNatalDigits.filter((i) => i.source === 'basic');
+    assert.equal(basicItems10.length, 0, 'Basic number should not be added for 10th');
+
+    // DOB 1994-08-20: Day is 20. Date digits include 2. Basic number = 2 + 0 = 2.
+    const res20 = calculateNatalGrid({ fullName: 'Day 20 User', dateOfBirth: '1994-08-20' });
+    const basicItems20 = res20.finalNatalDigits.filter((i) => i.source === 'basic');
+    assert.equal(basicItems20.length, 0, 'Basic number should not be added for 20th');
+
+    // DOB 1994-08-30: Day is 30. Date digits include 3. Basic number = 3 + 0 = 3.
+    const res30 = calculateNatalGrid({ fullName: 'Day 30 User', dateOfBirth: '1994-08-30' });
+    const basicItems30 = res30.finalNatalDigits.filter((i) => i.source === 'basic');
+    assert.equal(basicItems30.length, 0, 'Basic number should not be added for 30th');
+
+    // DOB 1994-08-13: Day is 13. Basic number is 4, which is DIFFERENT from date digits [1, 3].
+    // Basic number 4 MUST be added!
+    const res13 = calculateNatalGrid({ fullName: 'Day 13 User', dateOfBirth: '1994-08-13' });
+    const basicItems13 = res13.finalNatalDigits.filter((i) => i.source === 'basic');
+    assert.equal(basicItems13.length, 1, 'Basic number should be added when different from date digits');
+    assert.equal(basicItems13[0].value, 4);
+  });
 });
 
 describe('5. Mahadasha Calculation (Section 10)', () => {

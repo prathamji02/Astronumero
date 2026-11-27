@@ -51,15 +51,16 @@ html.light body {
 /* LIGHT THEME SYSTEMIC STYLING OVERRIDES                   */
 /* ======================================================== */
 html.light .bg-navy-950 {
-  background-color: #f1f5f9 !important;
+  background-color: #f8fafc !important;
 }
 
 html.light .bg-navy-900 {
   background-color: #ffffff !important;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05);
 }
 
 html.light .bg-navy-800 {
-  background-color: #f8fafc !important;
+  background-color: #f1f5f9 !important;
 }
 
 html.light .bg-navy-700 {
@@ -72,8 +73,29 @@ html.light .border-navy-700 {
   border-color: #e2e8f0 !important;
 }
 
+/* Surface text in light mode */
 html.light .text-white {
-  color: #0f172a !important;
+  color: #0f172a;
+}
+
+/* Retain pure white text on buttons, badges, and colored banners */
+html.light button.text-white,
+html.light button .text-white,
+html.light .bg-emerald-600,
+html.light .bg-emerald-600 *,
+html.light .bg-emerald-700,
+html.light .bg-emerald-700 *,
+html.light .bg-amber-600,
+html.light .bg-amber-600 *,
+html.light .bg-rose-600,
+html.light .bg-rose-600 *,
+html.light .bg-purple-600,
+html.light .bg-purple-600 *,
+html.light [class*="bg-[#008000]"],
+html.light [class*="bg-[#008000]"] *,
+html.light [class*="bg-emerald-600"],
+html.light [class*="bg-emerald-600"] * {
+  color: #ffffff !important;
 }
 
 html.light .text-slate-200,
@@ -86,7 +108,7 @@ html.light .text-slate-400 {
 }
 
 html.light .text-slate-500 {
-  color: #94a3b8 !important;
+  color: #64748b !important;
 }
 
 /* Light mode form inputs & textareas */
@@ -95,14 +117,15 @@ html.light select,
 html.light textarea {
   background-color: #ffffff !important;
   color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
 }
 
 html.light input:focus,
 html.light select:focus,
 html.light textarea:focus {
   border-color: #10b981 !important;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
 }
 
 html.light input::placeholder,
@@ -112,9 +135,9 @@ html.light textarea::placeholder {
 
 /* Light mode table headers */
 html.light thead {
-  background-color: #f1f5f9 !important;
+  background-color: #f8fafc !important;
   color: #475569 !important;
-  border-color: #e2e8f0 !important;
+  border-bottom: 2px solid #e2e8f0 !important;
 }
 
 /* Light mode badge adjustments */
@@ -142,6 +165,12 @@ html.light .bg-blue-950 {
   background-color: #f0f9ff !important;
   color: #0369a1 !important;
   border-color: #bae6fd !important;
+}
+
+html.light .bg-purple-950 {
+  background-color: #faf5ff !important;
+  color: #6b21a8 !important;
+  border-color: #e9d5ff !important;
 }
 
 /* ======================================================== */

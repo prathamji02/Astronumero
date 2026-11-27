@@ -6,6 +6,7 @@ import {
   Grid,
   Calendar,
   Sun,
+  Moon,
   Layers,
   Clock,
   TrendingUp,
@@ -90,36 +91,54 @@ export const LeftNavbar: React.FC<Props> = ({
       {/* ======================================================== */}
       <header
         role="banner"
-        className="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-navy-950/95 backdrop-blur-md border-b border-slate-200 dark:border-navy-800/80 px-4 h-14 sm:h-16 flex items-center justify-between shadow-sm"
+        className="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-navy-950/95 backdrop-blur-md border-b border-slate-200 dark:border-navy-800/80 px-4 sm:px-6 h-20 flex items-center justify-between shadow-sm"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-navy-800 transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+            className="p-2.5 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-navy-800 border border-slate-200 dark:border-navy-800 transition focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
             aria-label="Toggle Navigation Menu"
             aria-expanded={mobileMenuOpen}
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-6 h-6" />
           </button>
 
           <button
             onClick={() => handleNavClick('dashboard')}
-            className="flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none rounded-lg"
+            className="flex items-center gap-3 text-left focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none rounded-xl"
+            aria-label="TalktoNakshatra Home"
           >
             <img
               src="/logo.jpg"
-              alt="Logo"
-              className="w-8 h-8 rounded-lg object-cover border border-amber-500/40"
+              alt="TalktoNakshatra Logo"
+              className="w-12 h-12 rounded-xl object-cover border-2 border-amber-500/50 shadow-md"
             />
-            <span className="font-black text-sm tracking-tight text-slate-900 dark:text-white">
-              Talkto<span className="text-amber-500 dark:text-amber-400">Nakshatra</span>
-            </span>
+            <div>
+              <span className="font-black text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white block leading-tight">
+                Talkto<span className="text-amber-500 dark:text-amber-400">Nakshatra</span>
+              </span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider block">
+                Vedic Astro Platform
+              </span>
+            </div>
           </button>
         </div>
 
-        {/* Mobile top bar right buttons */}
+        {/* Mobile top bar right: Theme Switcher (AstroChart button removed per requirement) */}
         <div className="flex items-center gap-2">
-          <AstroChartNavButton onClick={onOpenAstroModal} />
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-navy-700 transition shadow-sm focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-5 h-5 text-amber-400" />
+            ) : (
+              <Moon className="w-5 h-5 text-indigo-600" />
+            )}
+          </button>
         </div>
       </header>
 

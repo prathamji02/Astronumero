@@ -29,8 +29,16 @@ export const SaveChartActionBar: React.FC<Props> = ({
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
             {calculatedData.birthInput.fullName}
           </h1>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
-            Birth Date: <strong className="font-mono text-slate-800 dark:text-slate-200">{formatDate(calculatedData.birthInput.dateOfBirth)}</strong> | Analysis Date: <strong className="font-mono text-emerald-600 dark:text-emerald-400">{formatDate(calculatedData.targetDate)}</strong>
+          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center">
+            <span>Birth Date: <strong className="font-mono text-slate-800 dark:text-slate-200">{formatDate(calculatedData.birthInput.dateOfBirth)}</strong></span>
+            {calculatedData.birthInput.timeOfBirth && (
+              <>
+                <span className="mx-3 text-slate-300 dark:text-slate-700">|</span>
+                <span>Birth Time: <strong className="font-mono text-slate-800 dark:text-slate-200">{calculatedData.birthInput.timeOfBirth}</strong></span>
+              </>
+            )}
+            <span className="mx-3 text-slate-300 dark:text-slate-700">|</span>
+            <span>Analysis Date: <strong className="font-mono text-emerald-600 dark:text-emerald-400">{formatDate(calculatedData.targetDate)}</strong></span>
           </p>
         </div>
 

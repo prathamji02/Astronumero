@@ -133,23 +133,23 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-navy-950/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="bg-navy-900 border border-navy-700 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div className="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 p-2 text-slate-400 hover:text-white rounded-full hover:bg-navy-800 transition"
+          className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-full hover:bg-slate-100 dark:hover:bg-navy-800 transition"
           aria-label="Close authentication window"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Tab Switcher: User OTP vs Admin Login */}
-        <div className="flex bg-navy-950 p-1 rounded-xl mb-6 border border-navy-800">
+        <div className="flex bg-slate-100 dark:bg-navy-950 p-1 rounded-xl mb-6 border border-slate-200 dark:border-navy-800">
           <button
             type="button"
             onClick={() => {
@@ -160,7 +160,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
               setMessage(null);
             }}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${
-              mode === 'otp' ? 'bg-emerald-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              mode === 'otp' ? 'bg-emerald-600 text-white shadow' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             User OTP Login
@@ -174,7 +174,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
               setMessage(null);
             }}
             className={`flex-1 py-2 text-xs font-bold rounded-lg transition ${
-              mode === 'admin' ? 'bg-gold-600 text-white shadow' : 'text-slate-400 hover:text-white'
+              mode === 'admin' ? 'bg-gold-600 text-white shadow' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Admin Portal Login
@@ -183,17 +183,17 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-950 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-3 shadow-inner">
-            {mode === 'otp' ? <Sparkles className="w-6 h-6" /> : <Shield className="w-6 h-6 text-gold-400" />}
+          <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-3 shadow-inner">
+            {mode === 'otp' ? <Sparkles className="w-6 h-6" /> : <Shield className="w-6 h-6 text-gold-500 dark:text-gold-400" />}
           </div>
-          <h2 id="auth-modal-title" className="text-2xl font-bold text-white tracking-tight">
+          <h2 id="auth-modal-title" className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             {mode === 'otp'
               ? step === 'request'
                 ? 'Sign in with OTP'
                 : 'Verify Code'
               : 'Administrator Access'}
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {mode === 'otp'
               ? 'Passwordless, secure authentication with single-device protection.'
               : 'Sign in to the Predefined Super Administrator console.'}
@@ -205,8 +205,8 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
           <div
             className={`p-3 rounded-xl mb-5 text-xs flex items-start gap-2.5 ${
               message.type === 'error'
-                ? 'bg-rose-950/60 border border-rose-800 text-rose-300'
-                : 'bg-emerald-950/60 border border-emerald-800 text-emerald-300'
+                ? 'bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+                : 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
             }`}
             role="alert"
           >
@@ -230,8 +230,8 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                   onClick={() => setChannel('email')}
                   className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition ${
                     channel === 'email'
-                      ? 'bg-navy-800 border-emerald-500 text-emerald-400'
-                      : 'border-navy-700 text-slate-400 hover:border-slate-500'
+                      ? 'bg-white dark:bg-navy-800 border-emerald-500 text-emerald-600 dark:text-emerald-400 shadow-sm'
+                      : 'border-slate-200 dark:border-navy-700 text-slate-500 dark:text-slate-400 hover:border-slate-400'
                   }`}
                 >
                   <Mail className="w-4 h-4" />
@@ -242,8 +242,8 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                   onClick={() => setChannel('sms')}
                   className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-medium transition ${
                     channel === 'sms'
-                      ? 'bg-navy-800 border-emerald-500 text-emerald-400'
-                      : 'border-navy-700 text-slate-400 hover:border-slate-500'
+                      ? 'bg-white dark:bg-navy-800 border-emerald-500 text-emerald-600 dark:text-emerald-400 shadow-sm'
+                      : 'border-slate-200 dark:border-navy-700 text-slate-500 dark:text-slate-400 hover:border-slate-400'
                   }`}
                 >
                   <Phone className="w-4 h-4" />
@@ -252,7 +252,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   {channel === 'email' ? 'Email Address' : 'Mobile Phone Number'}
                 </label>
                 <input
@@ -261,11 +261,11 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder={channel === 'email' ? 'you@domain.com' : '+1234567890'}
-                  className="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-white text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:bg-white dark:focus:bg-navy-900 focus:ring-1 focus:ring-emerald-500 outline-none"
                 />
               </div>
 
-              <div className="text-[11px] text-slate-400 leading-relaxed bg-navy-950/40 p-3 rounded-xl border border-navy-800">
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-navy-950/40 p-3 rounded-xl border border-slate-200 dark:border-navy-800">
                 🔒 <strong>Single-Device Security:</strong> Signing in will automatically log out any other active device to guarantee your chart privacy.
               </div>
 
@@ -281,10 +281,10 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               {receivedDevCode && (
-                <div className="p-3 rounded-xl bg-navy-950 border border-emerald-500/40 text-xs flex items-center justify-between gap-3 shadow-inner">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-950 border border-emerald-500/40 text-xs flex items-center justify-between gap-3 shadow-inner">
                   <div>
-                    <span className="text-slate-400">Verification Code:</span>{' '}
-                    <code className="text-amber-300 font-mono font-bold text-sm bg-navy-900 px-2 py-0.5 rounded border border-amber-500/40">
+                    <span className="text-slate-500 dark:text-slate-400">Verification Code:</span>{' '}
+                    <code className="text-amber-700 dark:text-amber-300 font-mono font-bold text-sm bg-white dark:bg-navy-900 px-2 py-0.5 rounded border border-amber-300 dark:border-amber-500/40">
                       {receivedDevCode}
                     </code>
                   </div>
@@ -299,7 +299,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Enter 6-Digit Code
                 </label>
                 <input
@@ -309,7 +309,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value)}
                   placeholder="123456"
-                  className="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-white text-center font-mono text-xl tracking-widest focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-center font-mono text-xl tracking-widest focus:border-emerald-500 focus:bg-white dark:focus:bg-navy-900 focus:ring-1 focus:ring-emerald-500 outline-none"
                 />
               </div>
 
@@ -317,14 +317,14 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                 <button
                   type="button"
                   onClick={() => setOtpCode(receivedDevCode)}
-                  className="w-full text-center text-[11px] text-amber-400 hover:text-amber-300 underline font-medium"
+                  className="w-full text-center text-[11px] text-amber-600 dark:text-amber-400 hover:underline font-medium"
                 >
                   Didn't receive email? Click here to fill code ({receivedDevCode})
                 </button>
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Your Full Name (Optional for first-time login)
                 </label>
                 <input
@@ -332,7 +332,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name"
-                  className="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-white text-sm focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-sm focus:border-emerald-500 focus:bg-white dark:focus:bg-navy-900 focus:ring-1 focus:ring-emerald-500 outline-none"
                 />
               </div>
 
@@ -340,7 +340,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                 <button
                   type="button"
                   onClick={() => setStep('request')}
-                  className="flex-1 py-2.5 bg-navy-800 text-slate-300 text-xs font-semibold rounded-xl hover:bg-navy-700 transition"
+                  className="flex-1 py-2.5 bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl hover:bg-slate-200 dark:hover:bg-navy-700 transition"
                 >
                   Change Email / Phone
                 </button>
@@ -358,7 +358,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
           /* Admin Login Form */
           <form onSubmit={handleAdminLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Administrator Email
               </label>
               <input
@@ -367,12 +367,12 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder="Enter administrator email"
-                className="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-white text-sm focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none"
+                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-sm focus:border-gold-500 focus:bg-white dark:focus:bg-navy-900 focus:ring-1 focus:ring-gold-500 outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Administrator Password
               </label>
               <div className="relative">
@@ -382,9 +382,9 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose, onLoginSuccess }) 
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full px-4 py-2.5 bg-navy-950 border border-navy-700 rounded-xl text-white text-sm focus:border-gold-500 focus:ring-1 focus:ring-gold-500 outline-none"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-sm focus:border-gold-500 focus:bg-white dark:focus:bg-navy-900 focus:ring-1 focus:ring-gold-500 outline-none"
                 />
-                <Lock className="w-4 h-4 text-slate-500 absolute right-3.5 top-3" />
+                <Lock className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
               </div>
             </div>
 

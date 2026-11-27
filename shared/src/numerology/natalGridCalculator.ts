@@ -53,10 +53,13 @@ export function calculateNatalGrid(birthInput: BirthInput): NatalCalculationResu
     finalNatalDigits.push({ value: digit, source: 'natal' });
   }
 
-  // Add Basic Number only when Day of Birth is two digits (>= 10, e.g. 10 to 31).
-  // For single-digit days (1-9), the day number is already present from the birthdate.
-  const isTwoDigitDay = dayNum >= 10;
-  if (isTwoDigitDay) {
+  // Add Basic Number only when Day of Birth is two digits (>= 10)
+  // AND the basic number is different from the digits of the date.
+  // For single-digit days (1-9) or dates 10, 20, 30, the basic number (1, 2, 3)
+  // is identical to the day digit and should not be repeated in the natal grid.
+  const dayDigits = extractDigits(dayStr).filter((d) => d > 0);
+  const shouldIncludeBasicNumber = dayNum >= 10 && !dayDigits.includes(basicNumber);
+  if (shouldIncludeBasicNumber) {
     finalNatalDigits.push({ value: basicNumber, source: 'basic' });
   }
 
