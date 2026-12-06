@@ -14,20 +14,7 @@ import { NewChartForm } from './components/NewChartForm.tsx';
 import { AppAlerts } from './components/common/AppAlerts.tsx';
 import { SaveChartActionBar } from './components/common/SaveChartActionBar.tsx';
 import { CalculationDetailViews } from './components/views/CalculationDetailViews.tsx';
-
-function formatToDDMMYYYY(dateStr: string): string {
-  if (!dateStr) return '';
-  const clean = String(dateStr).split('T')[0].trim();
-  const parts = clean.split('-');
-  if (parts.length === 3) {
-    if (parts[0].length === 4) {
-      return `${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[0]}`;
-    } else if (parts[2].length === 4) {
-      return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[2]}`;
-    }
-  }
-  return clean;
-}
+import { formatToDDMMYYYY } from './utils/dateFormat.ts';
 
 export const App: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavigationTab>('dashboard');

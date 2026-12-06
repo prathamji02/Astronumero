@@ -15,6 +15,8 @@ import {
   calculateDailyGrid,
   calculateHundredYearTimeline,
   reduceToSingleDigit,
+  parseAndValidateCalendarDate,
+  formatToDDMMYYYY,
 } from '../src/index.ts';
 
 describe('1. Single Digit Reduction (reduceToSingleDigit)', () => {
@@ -409,5 +411,44 @@ describe('10. 100-Year Timeline (Section 16)', () => {
     assert.equal(timeline.timelineYears[99].age, 99);
     assert.equal(timeline.timelineYears[99].endDate, '2094-08-12');
     assert.equal(timeline.endDate, '2094-08-12');
+  });
+});
+
+describe('11. Strict DD-MM-YYYY Validation & Leap-Year Birthday Continuity', () => {
+  it('validates real calendar dates in DD-MM-YYYY and rejects impossible dates', () => {
+    const valid = parseAndValidateCalendarDate('13-08-1994');
+    assert.equal(valid.valid, true);
+    assert.equal(valid.isoDate, '1994-08-13');
+    assert.equal(valid.displayDate, '13-08-1994');
+
+    const rawDigits = parseAndValidateCalendarDate('13081994');
+    assert.equal(rawDigits.valid, true);
+    assert.equal(rawDigits.displayDate, '13-08-1994');
+
+    const feb29Leap = parseAndValidateCalendarDate('29-02-2000');
+    assert.equal(feb29Leap.valid, true);
+
+    const feb29NonLeap = parseAndValidateCalendarDate('29-02-1995');
+    assert.equal(feb29NonLeap.valid, false);
+
+    const apr31 = parseAndValidateCalendarDate('31-04-2026');
+    assert.equal(apr31.valid, false);
+
+    assert.equal(formatToDDMMYYYY('1994-08-13T10:20:00Z'), '13-08-1994');
+  });
+
+  it('handles 29-02-1996 leap-year birthdays continuously with zero gap days across years', () => {
+    const timeline = calculateHundredYearTimeline('29-02-1996', 2);
+    assert.equal(timeline.timelineYears.length, 100);
+    assert.equal(timeline.timelineYears[0].startDate, '1996-02-29');
+    assert.equal(timeline.timelineYears[0].endDate, '1997-02-28');
+    assert.equal(timeline.timelineYears[1].startDate, '1997-03-01');
+    assert.equal(timeline.timelineYears[3].endDate, '2000-02-28');
+    assert.equal(timeline.timelineYears[4].startDate, '2000-02-29');
+
+    // Accepts DD-MM-YYYY directly inside calculateNatalGrid
+    const natal = calculateNatalGrid({ fullName: 'Leap Baby', dateOfBirth: '29-02-1996' });
+    assert.equal(natal.basicNumber, 2); // 2 + 9 = 11 -> 2
+    assert.equal(natal.birthInput.dateOfBirth, '1996-02-29');
   });
 });

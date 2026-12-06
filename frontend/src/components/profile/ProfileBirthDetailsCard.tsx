@@ -1,6 +1,7 @@
 import React from 'react';
 import type { UserProfile } from '../../types/index.ts';
 import { Calendar, Clock, MapPin, Save } from 'lucide-react';
+import { DDMMYYYYDateInput } from '../common/DDMMYYYYDateInput.tsx';
 
 interface Props {
   profile: UserProfile | null;
@@ -29,8 +30,8 @@ export const ProfileBirthDetailsCard: React.FC<Props> = ({
     <div className="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700/80 rounded-2xl p-6 sm:p-7 shadow-sm dark:shadow-xl flex flex-col justify-between">
       <div>
         <div className="flex items-center gap-2.5 mb-5 pb-3 border-b border-slate-100 dark:border-navy-800">
-          <Calendar className="w-5 h-5 text-amber-500 dark:text-gold-400" />
-          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Birth & Numerology</h2>
+          <Calendar className="w-5 h-5 text-amber-500 dark:text-gold-400" aria-hidden="true" />
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Birth &amp; Numerology</h2>
         </div>
 
         {profile && profile.basic_number && profile.destiny_number && (
@@ -47,43 +48,45 @@ export const ProfileBirthDetailsCard: React.FC<Props> = ({
         )}
 
         <form onSubmit={onSaveBirth} className="space-y-4">
-          <div>
-            <label className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Date of Birth <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="date"
-              required
-              value={dob}
-              onChange={(e) => setDob(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm focus:border-amber-500 outline-none transition"
-            />
-          </div>
+          <DDMMYYYYDateInput
+            id="profile-dob"
+            label="Date of Birth"
+            value={dob}
+            onChange={setDob}
+            required={true}
+            disallowFuture={true}
+          />
 
           <div>
-            <label className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Time of Birth (Optional)</label>
+            <label htmlFor="profile-tob" className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Time of Birth (Optional)
+            </label>
             <div className="relative">
               <input
+                id="profile-tob"
                 type="time"
                 value={tob}
                 onChange={(e) => setTob(e.target.value)}
                 className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm outline-none"
               />
-              <Clock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute right-3.5 top-3 pointer-events-none" />
+              <Clock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute right-3.5 top-3 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Place of Birth (Optional)</label>
+            <label htmlFor="profile-pob" className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Place of Birth (Optional)
+            </label>
             <div className="relative">
               <input
+                id="profile-pob"
                 type="text"
                 value={pob}
                 onChange={(e) => setPob(e.target.value)}
                 placeholder="e.g. New Delhi, India"
                 className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm outline-none"
               />
-              <MapPin className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute right-3.5 top-3 pointer-events-none" />
+              <MapPin className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute right-3.5 top-3 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
 
@@ -96,7 +99,7 @@ export const ProfileBirthDetailsCard: React.FC<Props> = ({
             disabled={savingBirth}
             className="w-full mt-2 py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition shadow-sm"
           >
-            <Save className="w-4 h-4" />
+            <Save className="w-4 h-4" aria-hidden="true" />
             {savingBirth ? 'Calculating...' : 'Update & Recalculate'}
           </button>
         </form>

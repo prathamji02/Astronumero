@@ -9,5 +9,7 @@ npm-debug.log*
 coverage/
 *.sqlite
 *.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
 prisma/*.db
 prisma/*.db-journal

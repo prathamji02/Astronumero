@@ -1,5 +1,12 @@
 import { WEEKDAY_NUMBER_MAP } from './constants.ts';
-import { addDays, addYears, extractDigits, formatDate, parseDate, reduceToSingleDigit } from './reducers.ts';
+import {
+  addDays,
+  extractDigits,
+  formatDate,
+  parseAndValidateCalendarDate,
+  reduceToSingleDigit,
+  resolveBirthdayDate,
+} from './reducers.ts';
 import type { PersonalYearCalculation } from '../types/index.ts';
 
 /**
@@ -17,26 +24,29 @@ export function calculatePersonalYearForBirthday(
   dateOfBirth: string,
   birthdayYear: number
 ): PersonalYearCalculation {
-  const [bYearStr, bMonthStr, bDayStr] = dateOfBirth.split('-');
+  const parsed = parseAndValidateCalendarDate(dateOfBirth);
+  if (!parsed.valid) {
+    throw new Error(parsed.error || `Invalid dateOfBirth: ${dateOfBirth}`);
+  }
+
+  const bDayStr = String(parsed.day).padStart(2, '0');
+  const bMonthStr = String(parsed.month).padStart(2, '0');
   const birthDayDigits = extractDigits(bDayStr);
   const birthMonthDigits = extractDigits(bMonthStr);
 
-  const birthdayDate = parseDate(`${birthdayYear}-${bMonthStr}-${bDayStr}`);
-  const nextBirthdayDate = parseDate(`${birthdayYear + 1}-${bMonthStr}-${bDayStr}`);
+  const birthdayDate = resolveBirthdayDate(birthdayYear, parsed.month, parsed.day);
+  const nextBirthdayDate = resolveBirthdayDate(birthdayYear + 1, parsed.month, parsed.day);
   const endDate = addDays(nextBirthdayDate, -1);
 
-  // Weekday of the birthday in that calendar year
-  const dayOfWeekIndex = birthdayDate.getDay(); // 0 = Sunday, 1 = Monday, ... 6 = Saturday
+  const dayOfWeekIndex = birthdayDate.getDay();
   const weekdayMapping = WEEKDAY_NUMBER_MAP[dayOfWeekIndex];
   if (!weekdayMapping) {
     throw new Error(`Unexpected day of week index: ${dayOfWeekIndex}`);
   }
 
-  // Last two digits of the birthday calendar year
   const yearLastTwoStr = String(birthdayYear).slice(-2).padStart(2, '0');
   const yearLastTwoDigits = extractDigits(yearLastTwoStr);
 
-  // Sum all components
   const sumDay = birthDayDigits.reduce((acc, d) => acc + d, 0);
   const sumMonth = birthMonthDigits.reduce((acc, d) => acc + d, 0);
   const sumYear = yearLastTwoDigits.reduce((acc, d) => acc + d, 0);
@@ -61,22 +71,22 @@ export function calculatePersonalYearForBirthday(
 }
 
 /**
- * Finds the active Personal Year for a given target date (YYYY-MM-DD).
+ * Finds the active Personal Year for a given target date (YYYY-MM-DD or DD-MM-YYYY).
  */
 export function getActivePersonalYear(
   dateOfBirth: string,
   targetDate: string
 ): PersonalYearCalculation {
-  const [, bMonthStr, bDayStr] = dateOfBirth.split('-');
-  const [tYearStr] = targetDate.split('-');
-  const targetYear = parseInt(tYearStr, 10);
+  const dobParsed = parseAndValidateCalendarDate(dateOfBirth);
+  const targetParsed = parseAndValidateCalendarDate(targetDate);
+  if (!dobParsed.valid) throw new Error(dobParsed.error || `Invalid DOB: ${dateOfBirth}`);
+  if (!targetParsed.valid) throw new Error(targetParsed.error || `Invalid targetDate: ${targetDate}`);
 
-  // Birthday in the target year
-  const currentYearBirthdayStr = `${targetYear}-${bMonthStr}-${bDayStr}`;
+  const targetYear = targetParsed.year;
+  const targetIso = targetParsed.isoDate;
+  const currentYearBirthdayIso = formatDate(resolveBirthdayDate(targetYear, dobParsed.month, dobParsed.day));
 
-  // If target date is on or after the birthday in targetYear, the active birthday year is targetYear.
-  // Otherwise, the active birthday year is targetYear - 1.
-  const activeBirthdayYear = targetDate >= currentYearBirthdayStr ? targetYear : targetYear - 1;
+  const activeBirthdayYear = targetIso >= currentYearBirthdayIso ? targetYear : targetYear - 1;
 
-  return calculatePersonalYearForBirthday(dateOfBirth, activeBirthdayYear);
+  return calculatePersonalYearForBirthday(dobParsed.isoDate, activeBirthdayYear);
 }

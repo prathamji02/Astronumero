@@ -1,4 +1,4 @@
-import { addDays, addYears, formatDate, parseDate } from './reducers.ts';
+import { addDays, formatDate, parseAndValidateCalendarDate, resolveBirthdayDate } from './reducers.ts';
 import type { MahadashaPeriod } from '../types/index.ts';
 
 /**
@@ -8,8 +8,7 @@ import type { MahadashaPeriod } from '../types/index.ts';
  * - Begins with the Basic Number.
  * - Duration in years equals the number itself.
  * - Sequences sequentially 1 -> 9, wrapping around (e.g. 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 1 -> 2 -> 3).
- * - Sum of numbers from any start digit to wrap around of 9 digits always equals 45 years.
- * - At age 45, the sequence restarts from the original Basic Number.
+ * - At age 45, restarts the sequence from the original Basic Number.
  * - Starts on birthday, ends on the day before the next period's start.
  */
 export function calculateMahadashaPeriods(
@@ -17,8 +16,15 @@ export function calculateMahadashaPeriods(
   basicNumber: number,
   maxYears: number = 100
 ): MahadashaPeriod[] {
+  const parsed = parseAndValidateCalendarDate(dateOfBirth);
+  if (!parsed.valid) {
+    throw new Error(parsed.error || `Invalid dateOfBirth: ${dateOfBirth}`);
+  }
+
   const periods: MahadashaPeriod[] = [];
-  const baseBirthDate = parseDate(dateOfBirth);
+  const birthYear = parsed.year;
+  const birthMonth = parsed.month;
+  const birthDay = parsed.day;
 
   let currentAge = 0;
   let cycle = 1;
@@ -33,8 +39,8 @@ export function calculateMahadashaPeriods(
       const endAge = Math.min(currentAge + duration, maxYears);
       const actualDuration = endAge - startAge;
 
-      const startDate = addYears(baseBirthDate, startAge);
-      const nextStartDate = addYears(baseBirthDate, endAge);
+      const startDate = resolveBirthdayDate(birthYear + startAge, birthMonth, birthDay);
+      const nextStartDate = resolveBirthdayDate(birthYear + endAge, birthMonth, birthDay);
       const endDate = addDays(nextStartDate, -1);
 
       periods.push({
@@ -50,8 +56,6 @@ export function calculateMahadashaPeriods(
 
       currentAge = endAge;
       periodInCycle++;
-
-      // Next number in sequence 1..9
       currentNumber = currentNumber === 9 ? 1 : currentNumber + 1;
     }
 

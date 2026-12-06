@@ -2,20 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { apiRequest } from '../services/api.ts';
 import type { CalculatedData, UserSubscription } from '../types/index.ts';
 import { Clock, Calendar, ChevronRight, Filter } from 'lucide-react';
-
-function formatToDDMMYYYY(dateStr: string): string {
-  if (!dateStr) return '';
-  const clean = String(dateStr).split('T')[0].trim();
-  const parts = clean.split('-');
-  if (parts.length === 3) {
-    if (parts[0].length === 4) {
-      return `${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[0]}`;
-    } else if (parts[2].length === 4) {
-      return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[2]}`;
-    }
-  }
-  return clean;
-}
+import { formatToDDMMYYYY } from '../utils/dateFormat.ts';
 
 interface Props {
   data: CalculatedData;

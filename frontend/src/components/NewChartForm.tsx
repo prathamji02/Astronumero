@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { apiRequest } from '../services/api.ts';
 import type { CalculatedData, UserSubscription } from '../types/index.ts';
-import { Sparkles, Clock, MapPin, Bookmark, ArrowRight } from 'lucide-react';
+import { Clock, MapPin, Bookmark, ArrowRight } from 'lucide-react';
+import { DDMMYYYYDateInput } from './common/DDMMYYYYDateInput.tsx';
+import { formatToDDMMYYYY, getTodayISO } from '../utils/dateFormat.ts';
 
 interface Props {
   onCalculated: (data: CalculatedData) => void;
@@ -10,18 +12,8 @@ interface Props {
   isLoggedIn: boolean;
 }
 
-// Automatically gets today's date (YYYY-MM-DD)
-const getTodayDate = () => {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
-
 export const NewChartForm: React.FC<Props> = ({
   onCalculated,
-  subscription,
   onOpenAuth,
   isLoggedIn,
 }) => {
@@ -29,8 +21,7 @@ export const NewChartForm: React.FC<Props> = ({
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [timeOfBirth, setTimeOfBirth] = useState('');
   const [placeOfBirth, setPlaceOfBirth] = useState('');
-  // Default to today's date dynamically (e.g. 2026-11-14)
-  const [targetDate, setTargetDate] = useState(getTodayDate());
+  const [targetDate, setTargetDate] = useState(getTodayISO);
 
   const [loading, setLoading] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -38,8 +29,16 @@ export const NewChartForm: React.FC<Props> = ({
 
   const handleCalculate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName || !dateOfBirth) {
-      setError('Please provide full name and date of birth.');
+    if (!fullName.trim() || !dateOfBirth) {
+      setError('Please enter a valid Full Name and Date of Birth in DD-MM-YYYY format.');
+      return;
+    }
+
+    const effectiveTarget = targetDate || getTodayISO();
+    if (effectiveTarget < dateOfBirth) {
+      setError(
+        `Target Analysis Date (${formatToDDMMYYYY(effectiveTarget)}) cannot be earlier than Date of Birth (${formatToDDMMYYYY(dateOfBirth)}).`
+      );
       return;
     }
 
@@ -54,8 +53,8 @@ export const NewChartForm: React.FC<Props> = ({
           fullName: fullName.trim(),
           dateOfBirth,
           timeOfBirth: timeOfBirth || undefined,
-          placeOfBirth: placeOfBirth || undefined,
-          targetDate: targetDate || getTodayDate(),
+          placeOfBirth: placeOfBirth.trim() || undefined,
+          targetDate: effectiveTarget,
         }),
       });
 
@@ -68,6 +67,10 @@ export const NewChartForm: React.FC<Props> = ({
   };
 
   const handleSaveToRepository = async () => {
+    if (!fullName.trim() || !dateOfBirth) {
+      setError('Please enter Full Name and valid Date of Birth (DD-MM-YYYY) before saving.');
+      return;
+    }
     if (!isLoggedIn) {
       onOpenAuth();
       return;
@@ -80,13 +83,13 @@ export const NewChartForm: React.FC<Props> = ({
           personName: fullName.trim(),
           dateOfBirth,
           timeOfBirth: timeOfBirth || undefined,
-          placeOfBirth: placeOfBirth || undefined,
+          placeOfBirth: placeOfBirth.trim() || undefined,
         }),
       });
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 4000);
     } catch (err: any) {
-      alert(err.message || 'Failed to save chart.');
+      setError(err.message || 'Failed to save chart.');
     }
   };
 
@@ -96,8 +99,8 @@ export const NewChartForm: React.FC<Props> = ({
         <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
           Calculate Numerology Chart
         </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Enter birth details to generate Natal, Mahadasha, Personal Year, Monthly Pratyantar, and Daily Grid.
+        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          Enter birth details using universal <strong>DD-MM-YYYY</strong> format to generate accurate Natal, Mahadasha, Personal Year, Monthly Pratyantar, and Daily Charts.
         </p>
       </div>
 
@@ -105,7 +108,7 @@ export const NewChartForm: React.FC<Props> = ({
         <div
           role="alert"
           aria-live="assertive"
-          className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs"
+          className="mb-4 p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs sm:text-sm font-medium"
         >
           {error}
         </div>
@@ -115,20 +118,20 @@ export const NewChartForm: React.FC<Props> = ({
         <div
           role="status"
           aria-live="polite"
-          className="mb-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs"
+          className="mb-4 p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-medium"
         >
           ✓ Chart successfully saved to your repository!
         </div>
       )}
 
-      <form onSubmit={handleCalculate} className="space-y-4" aria-label="Birth Details Calculation Form">
+      <form onSubmit={handleCalculate} className="space-y-4" aria-label="Birth Details Calculation Form" noValidate>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label
               htmlFor="newchart-fullname"
               className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
             >
-              Full Name <span className="text-rose-500">*</span>
+              Full Name <span className="text-rose-500" aria-hidden="true">*</span>
             </label>
             <input
               id="newchart-fullname"
@@ -142,27 +145,14 @@ export const NewChartForm: React.FC<Props> = ({
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="newchart-dob"
-              className="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
-            >
-              Date of Birth (DD-MM-YYYY) <span className="text-rose-500">*</span>
-            </label>
-            <input
-              id="newchart-dob"
-              type="date"
-              required
-              aria-required="true"
-              aria-describedby="dob-format-hint"
-              value={dateOfBirth}
-              onChange={(e) => setDateOfBirth(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm focus:border-emerald-500 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition"
-            />
-            <span id="dob-format-hint" className="sr-only">
-              Please enter birth date in day, month, year order.
-            </span>
-          </div>
+          <DDMMYYYYDateInput
+            id="newchart-dob"
+            label="Date of Birth"
+            value={dateOfBirth}
+            onChange={setDateOfBirth}
+            required={true}
+            disallowFuture={true}
+          />
 
           <div>
             <label
@@ -177,9 +167,10 @@ export const NewChartForm: React.FC<Props> = ({
                 type="time"
                 value={timeOfBirth}
                 onChange={(e) => setTimeOfBirth(e.target.value)}
+                aria-label="Time of Birth in hours and minutes (optional)"
                 className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm focus:border-emerald-500 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition"
               />
-              <Clock className="w-4 h-4 text-slate-400 absolute right-3.5 top-3 pointer-events-none" />
+              <Clock className="w-4 h-4 text-slate-400 absolute right-3.5 top-3 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
 
@@ -199,53 +190,44 @@ export const NewChartForm: React.FC<Props> = ({
                 placeholder="e.g. New Delhi, India"
                 className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm focus:border-emerald-500 outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 transition"
               />
-              <MapPin className="w-4 h-4 text-slate-400 absolute right-3.5 top-3 pointer-events-none" />
+              <MapPin className="w-4 h-4 text-slate-400 absolute right-3.5 top-3 pointer-events-none" aria-hidden="true" />
             </div>
           </div>
         </div>
 
-        {/* Target Analysis Date (Defaults to Today) */}
-        <div className="pt-4 border-t border-slate-200 dark:border-navy-800">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 mb-2">
-            <label
-              htmlFor="newchart-targetdate"
-              className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300"
-            >
-              Target Analysis Date (DD-MM-YYYY)
-            </label>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-              Defaults to current day ({getTodayDate().split('-').reverse().join('-')})
-            </span>
+        {/* Target Analysis Date (Universal DD-MM-YYYY) */}
+        <div className="pt-4 border-t border-slate-200 dark:border-navy-800 flex flex-col sm:flex-row sm:items-end gap-3">
+          <div className="flex-1">
+            <DDMMYYYYDateInput
+              id="newchart-targetdate"
+              label="Target Analysis Date"
+              value={targetDate}
+              onChange={setTargetDate}
+              required={true}
+              showTodayButton={true}
+              hintText={`Enter Target Analysis Date in DD-MM-YYYY order. Currently set to ${formatToDDMMYYYY(targetDate || getTodayISO())}.`}
+            />
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <input
-              id="newchart-targetdate"
-              type="date"
-              value={targetDate}
-              onChange={(e) => setTargetDate(e.target.value)}
-              className="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl text-slate-900 dark:text-white text-xs sm:text-sm focus:border-emerald-500 outline-none font-mono focus-visible:ring-2 focus-visible:ring-emerald-400 transition"
-            />
-            <div className="flex gap-2.5">
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-2"
-              >
-                {loading ? 'Calculating...' : 'Calculate'}
-                <ArrowRight className="w-4 h-4" />
-              </button>
+          <div className="flex gap-2.5 sm:pb-5">
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-emerald-400"
+            >
+              {loading ? 'Calculating...' : 'Calculate'}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
 
-              <button
-                type="button"
-                onClick={handleSaveToRepository}
-                className="px-4 py-2.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm rounded-xl hover:border-slate-400 transition flex items-center gap-1.5 shadow-sm"
-                title="Save chart"
-              >
-                <Bookmark className="w-4 h-4 text-amber-500" />
-                Save
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handleSaveToRepository}
+              className="px-4 py-2.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 text-slate-700 dark:text-slate-300 font-semibold text-xs sm:text-sm rounded-xl hover:border-slate-400 transition flex items-center gap-1.5 shadow-sm focus-visible:ring-2 focus-visible:ring-amber-400"
+              aria-label="Save person birth details to your repository"
+            >
+              <Bookmark className="w-4 h-4 text-amber-500" aria-hidden="true" />
+              Save
+            </button>
           </div>
         </div>
       </form>

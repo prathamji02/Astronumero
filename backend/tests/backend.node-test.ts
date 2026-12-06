@@ -203,6 +203,38 @@ describe('5. Numerology Calculations & Saved Charts via API', () => {
     assert.equal(res.body.data.dayLord.dayLordNumber, 8);
   });
 
+  it('accepts DD-MM-YYYY input and rejects impossible dates or targetDate earlier than DOB', async () => {
+    const validRes = await testRequest(app, 'POST', '/api/numerology/calculate', {
+      body: {
+        fullName: 'DDMMYYYY User',
+        dateOfBirth: '13-08-1994',
+        targetDate: '13-08-2026',
+      },
+    });
+    assert.equal(validRes.status, 200);
+    assert.equal(validRes.body.data.birthInput.dateOfBirth, '1994-08-13');
+    assert.equal(validRes.body.data.targetDate, '2026-08-13');
+
+    const badDateRes = await testRequest(app, 'POST', '/api/numerology/calculate', {
+      body: {
+        fullName: 'Bad Date',
+        dateOfBirth: '31-02-1994',
+      },
+    });
+    assert.equal(badDateRes.status, 400);
+    assert.equal(badDateRes.body.error, 'INVALID_DATE');
+
+    const beforeBirthRes = await testRequest(app, 'POST', '/api/numerology/calculate', {
+      body: {
+        fullName: 'Future Born',
+        dateOfBirth: '13-08-2020',
+        targetDate: '13-08-2010',
+      },
+    });
+    assert.equal(beforeBirthRes.status, 400);
+    assert.equal(beforeBirthRes.body.error, 'INVALID_DATE_RANGE');
+  });
+
   it('saves a chart and retrieves it', async () => {
     const saveRes = await testRequest(app, 'POST', '/api/charts', {
       headers: { Authorization: `Bearer ${userToken}` },

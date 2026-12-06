@@ -1,201 +1,124 @@
-import React, { useState, useMemo } from 'react';
-import type { CalculatedData, NumerologyGrid, PratyantarPeriod } from '../types/index.ts';
+import React, { useState, useMemo, useEffect } from 'react';
+import type { CalculatedData, PratyantarPeriod } from '../types/index.ts';
 import { CompactGridCard } from './CompactGridCard.tsx';
+import { AccessibleGridTable } from './AccessibleGridTable.tsx';
+import { formatToDDMMYYYY } from '../utils/dateFormat.ts';
 import {
-  calculatePersonalYearForBirthday,
-  getActiveMahadasha,
-  calculateAnnualGrid,
-  calculatePratyantarPeriods,
-  calculateDayLord,
-  buildNumerologyGrid,
-  addDays,
-  parseDate,
-  formatDate,
-} from '../../../shared/src/index.ts';
+  buildAnnualChartsList,
+  buildYearPratyantarSummary,
+  buildDailyCardsForPeriod,
+  buildAccessibleTableRows,
+} from '../utils/multiChartHelpers.ts';
+import { Table, LayoutGrid } from 'lucide-react';
+import { calculateMahadashaPeriods } from '../../../shared/src/index.ts';
 
 interface Props {
   data: CalculatedData;
   onOpenCompare?: () => void;
 }
 
-// Formats any YYYY-MM-DD or date string as strict DD-MM-YYYY
-function formatToDDMMYYYY(dateStr: string): string {
-  if (!dateStr) return '';
-  const clean = String(dateStr).split('T')[0].trim();
-  const parts = clean.split('-');
-  if (parts.length === 3) {
-    if (parts[0].length === 4) {
-      // YYYY-MM-DD -> DD-MM-YYYY
-      return `${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[0]}`;
-    } else if (parts[2].length === 4) {
-      return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[2]}`;
-    }
-  }
-  return clean;
-}
-
 export const MultiChartOverview: React.FC<Props> = ({ data, onOpenCompare }) => {
   const birthYear = parseInt(data.birthInput.dateOfBirth.split('-')[0], 10);
+  const targetYearRaw = parseInt((data.targetDate || data.birthInput.dateOfBirth).split('-')[0], 10);
+  const minTimelineYear = birthYear;
+  const maxTimelineYear = Math.max(birthYear + 99, targetYearRaw);
 
-  // Drill-down levels:
-  // 'overview' = Multi-Year Grid (PDF Page 1)
-  // 'year'     = Year & 9 Pratyantar Periods (Image 1)
-  // 'daily'    = Daily Grids for that Pratyantar Period (Image 2)
   const [drillLevel, setDrillLevel] = useState<'overview' | 'year' | 'daily'>('overview');
-  const [fromYear, setFromYear] = useState<number>(2020);
-  const [toYear, setToYear] = useState<number>(2040);
-  const [selectedYear, setSelectedYear] = useState<number>(2020);
-  const [selectedPratyantar, setSelectedPratyantar] = useState<any | null>(null);
+  const [accessibleTableMode, setAccessibleTableMode] = useState<boolean>(false);
+  const [liveStatus, setLiveStatus] = useState<string>('');
 
-  // 1. Level 1: Multi-Year Annual Charts (fromYear to toYear)
-  const annualCharts = useMemo(() => {
-    const list: Array<{
-      year: number;
-      title: string;
-      mahadashaNumber: number;
-      personalYearNumber: number;
-      annualGrid: NumerologyGrid;
-    }> = [];
+  const computeInitialWindow = () => {
+    const anchor = Math.min(Math.max(targetYearRaw || birthYear, minTimelineYear), maxTimelineYear);
+    const initialFrom = Math.max(minTimelineYear, anchor - 6);
+    const initialTo = Math.min(maxTimelineYear, initialFrom + 20);
+    return { anchor, initialFrom, initialTo };
+  };
 
-    const start = Math.max(fromYear, birthYear);
-    const end = Math.min(toYear, birthYear + 99);
+  const init = computeInitialWindow();
+  const [fromYear, setFromYear] = useState<number>(init.initialFrom);
+  const [toYear, setToYear] = useState<number>(init.initialTo);
+  const [selectedYear, setSelectedYear] = useState<number>(init.anchor);
+  const [selectedPratyantar, setSelectedPratyantar] = useState<PratyantarPeriod | null>(null);
 
-    for (let yr = start; yr <= end; yr++) {
-      const py = calculatePersonalYearForBirthday(data.birthInput.dateOfBirth, yr);
-      const md = getActiveMahadasha(data.mahadasha.periods as any, py.startDate) || data.mahadasha.periods[0];
+  useEffect(() => {
+    const next = computeInitialWindow();
+    setDrillLevel('overview');
+    setFromYear(next.initialFrom);
+    setToYear(next.initialTo);
+    setSelectedYear(next.anchor);
+    setSelectedPratyantar(null);
+  }, [data.birthInput.dateOfBirth, data.targetDate, data.birthInput.fullName]);
 
-      const annualRes = calculateAnnualGrid(
-        data.natal.grid as any,
-        md.number,
-        py.personalYearNumber,
-        py.startDate,
-        py.endDate
-      );
+  const fullMahadashaPeriods = useMemo(() => {
+    const spanYears = Math.max(100, toYear - birthYear + 5, selectedYear - birthYear + 5);
+    return calculateMahadashaPeriods(data.birthInput.dateOfBirth, data.natal.basicNumber, spanYears) as any;
+  }, [data.birthInput.dateOfBirth, data.natal.basicNumber, birthYear, toYear, selectedYear]);
 
-      list.push({
-        year: yr,
-        title: `${yr} - ${yr + 1}`,
-        mahadashaNumber: md.number,
-        personalYearNumber: py.personalYearNumber,
-        annualGrid: annualRes.annualGrid as any,
-      });
-    }
+  const annualCharts = useMemo(
+    () => buildAnnualChartsList(data, fullMahadashaPeriods, fromYear, toYear, minTimelineYear, maxTimelineYear),
+    [data, fullMahadashaPeriods, fromYear, toYear, minTimelineYear, maxTimelineYear]
+  );
 
-    return list;
-  }, [data, fromYear, toYear, birthYear]);
+  const yearPratyantarData = useMemo(
+    () => buildYearPratyantarSummary(data, fullMahadashaPeriods, selectedYear, minTimelineYear, maxTimelineYear),
+    [data, fullMahadashaPeriods, selectedYear, minTimelineYear, maxTimelineYear]
+  );
 
-  // 2. Level 2: Year view (Image 1) showing NATAL, YEAR grid, and the 9 Pratyantar periods
-  const yearPratyantarData = useMemo(() => {
-    if (selectedYear === null) return null;
-
-    const py = calculatePersonalYearForBirthday(data.birthInput.dateOfBirth, selectedYear);
-    const md = getActiveMahadasha(data.mahadasha.periods as any, py.startDate) || data.mahadasha.periods[0];
-
-    const annualRes = calculateAnnualGrid(
-      data.natal.grid as any,
-      md.number,
-      py.personalYearNumber,
-      py.startDate,
-      py.endDate
-    );
-
-    const pratyantarList = calculatePratyantarPeriods(
-      py.startDate,
-      py.endDate,
-      py.personalYearNumber
-    );
-
-    // Build grid for each Pratyantar period (Natal + Mahadasha + Personal Year + Pratyantar)
-    const pratyantarCards = pratyantarList
-      .filter((p) => !p.isBlank && p.pratyantarNumber !== null)
-      .map((p) => {
-        const items = [
-          ...(data.natal.grid.allNumbers as any),
-          { value: md.number, source: 'mahadasha' as const },
-          { value: py.personalYearNumber, source: 'personal_year' as const },
-          { value: p.pratyantarNumber!, source: 'pratyantar' as const },
-        ];
-        const grid = buildNumerologyGrid(items);
-        return {
-          period: p,
-          title: `${formatToDDMMYYYY(p.startDate)} - ${formatToDDMMYYYY(p.endDate)}`,
-          grid: grid as any,
-          pratyantarNumber: p.pratyantarNumber,
-        };
-      });
-
-    return {
-      year: selectedYear,
-      yearTitle: `YEAR ${selectedYear}-${selectedYear + 1}`,
-      mahadashaNumber: md.number,
-      personalYearNumber: py.personalYearNumber,
-      annualGrid: annualRes.annualGrid as any,
-      pratyantarCards,
-    };
-  }, [data, selectedYear]);
-
-  // 3. Level 3: Daily view (Image 2) showing NATAL, YEAR grid, and all days in that Pratyantar period
   const dailyData = useMemo(() => {
-    if (!selectedPratyantar || !yearPratyantarData) return null;
-
-    const { startDate, endDate, pratyantarNumber } = selectedPratyantar;
-    const startObj = parseDate(startDate);
-    const endObj = parseDate(endDate);
-
-    const diffDays =
-      Math.round((endObj.getTime() - startObj.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-
-    const dailyCards: Array<{
-      dateStr: string;
-      title: string;
-      grid: NumerologyGrid;
-      dayLord: number;
-    }> = [];
-
-    for (let i = 0; i < diffDays; i++) {
-      const curDateObj = addDays(startObj, i);
-      const curDateStr = formatDate(curDateObj);
-
-      const dayLordCalc = calculateDayLord(curDateStr, pratyantarNumber);
-
-      const items = [
-        ...(data.natal.grid.allNumbers as any),
-        { value: yearPratyantarData.mahadashaNumber, source: 'mahadasha' as const },
-        { value: yearPratyantarData.personalYearNumber, source: 'personal_year' as const },
-        { value: pratyantarNumber, source: 'pratyantar' as const },
-        { value: dayLordCalc.dayLordNumber, source: 'day_lord' as const },
-      ];
-
-      const grid = buildNumerologyGrid(items);
-
-      dailyCards.push({
-        dateStr: curDateStr,
-        title: formatToDDMMYYYY(curDateStr),
-        grid: grid as any,
-        dayLord: dayLordCalc.dayLordNumber,
-      });
-    }
-
+    if (!selectedPratyantar) return null;
     return {
       period: selectedPratyantar,
-      dailyCards,
+      dailyCards: buildDailyCardsForPeriod(
+        data,
+        selectedPratyantar,
+        yearPratyantarData.mahadashaNumber,
+        yearPratyantarData.personalYearNumber
+      ),
     };
   }, [selectedPratyantar, yearPratyantarData, data]);
 
+  const currentPratyantarIndex = selectedPratyantar
+    ? yearPratyantarData.pratyantarCards.findIndex((c) => c.period.periodOrder === selectedPratyantar.periodOrder)
+    : -1;
+
+  const openYearLevel = (yr: number) => {
+    setSelectedYear(yr);
+    setDrillLevel('year');
+    setLiveStatus(`Showing Year ${yr} to ${yr + 1} with 10 Pratyantar periods.`);
+  };
+
+  const openDailyLevel = (period: PratyantarPeriod) => {
+    setSelectedPratyantar(period);
+    setDrillLevel('daily');
+    setLiveStatus(`Showing daily charts from ${formatToDDMMYYYY(period.startDate)} to ${formatToDDMMYYYY(period.endDate)}.`);
+  };
+
+  const tableRows = useMemo(
+    () => buildAccessibleTableRows(drillLevel, data, annualCharts, yearPratyantarData, dailyData, openYearLevel, openDailyLevel),
+    [drillLevel, data, annualCharts, yearPratyantarData, dailyData]
+  );
+
   return (
     <div className="space-y-4">
-      {/* Top Header & Blue Action Buttons Bar (Exact match with reference screenshots) */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {liveStatus}
+      </div>
+
+      {/* Top Control Bar */}
       <div className="bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 rounded-xl p-3 sm:p-4 shadow-sm space-y-3">
-        {/* Row 1: Range indicators and Main Action Buttons (SHOW CHART, COMPARE) */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="text-xs font-semibold text-slate-500 font-mono">
-            {fromYear}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 font-mono">
+            {formatToDDMMYYYY(data.birthInput.dateOfBirth)} (Years {fromYear}–{toYear})
           </div>
-          <div className="flex items-center gap-3">
+
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setDrillLevel('overview')}
-              className="px-5 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider transition shadow-sm"
+              onClick={() => {
+                setDrillLevel('overview');
+                setLiveStatus('Returned to multi-year chart overview.');
+              }}
+              className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider transition shadow-sm"
             >
               Show Chart
             </button>
@@ -203,44 +126,36 @@ export const MultiChartOverview: React.FC<Props> = ({ data, onOpenCompare }) => 
               <button
                 type="button"
                 onClick={onOpenCompare}
-                className="px-5 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider transition shadow-sm"
+                className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wider transition shadow-sm"
               >
                 Compare
               </button>
             )}
-          </div>
-          <div className="text-xs font-semibold text-slate-500 font-mono">
-            {toYear}
+            <button
+              type="button"
+              onClick={() => setAccessibleTableMode((v) => !v)}
+              aria-pressed={accessibleTableMode}
+              className="px-3.5 py-1.5 rounded-md bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 text-slate-800 dark:text-slate-200 font-bold text-xs inline-flex items-center gap-1.5 hover:border-emerald-500 transition"
+            >
+              {accessibleTableMode ? <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" /> : <Table className="w-3.5 h-3.5" aria-hidden="true" />}
+              {accessibleTableMode ? 'Card View' : 'Accessible Table View'}
+            </button>
           </div>
         </div>
 
-        {/* Row 2: Legend Pills matching reference screenshots */}
+        {/* Legend Pills */}
         <div className="pt-2 border-t border-slate-100 dark:border-navy-800/60 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-          <span className="px-3 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-300">
-            Natal
-          </span>
-          <span className="px-3 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
-            Basic
-          </span>
-          <span className="px-3 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-            Destiny
-          </span>
-          <span className="px-3 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
-            Mahadasha
-          </span>
-          <span className="px-3 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
-            Personal Year
-          </span>
-          <span className="px-3 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">
-            Monthly
-          </span>
-          <span className="px-3 py-0.5 rounded-full bg-pink-50 dark:bg-pink-950/60 text-pink-600 dark:text-pink-400">
-            Daily
-          </span>
+          <span className="px-3 py-0.5 rounded-full bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-300">Natal</span>
+          <span className="px-3 py-0.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">Basic</span>
+          <span className="px-3 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">Destiny</span>
+          <span className="px-3 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">Mahadasha</span>
+          <span className="px-3 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">Personal Year</span>
+          <span className="px-3 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400">Monthly</span>
+          <span className="px-3 py-0.5 rounded-full bg-pink-50 dark:bg-pink-950/60 text-pink-600 dark:text-pink-400">Daily</span>
         </div>
 
-        {/* Row 3: Basic and Destiny Scores */}
-        <div className="flex items-center justify-between text-xs font-bold pt-1">
+        {/* Scores */}
+        <div className="flex items-center justify-between text-xs sm:text-sm font-bold pt-1">
           <span className="text-slate-800 dark:text-slate-200">
             Basic : <span className="text-rose-500 font-extrabold">{data.natal.basicNumber}</span>
           </span>
@@ -249,9 +164,9 @@ export const MultiChartOverview: React.FC<Props> = ({ data, onOpenCompare }) => 
           </span>
         </div>
 
-        {/* Row 4: Navigation Bar (BACK, PREVIOUS YEAR, NEXT YEAR) */}
+        {/* Navigation Bar (Level 2 & Level 3) */}
         {drillLevel !== 'overview' && (
-          <div className="pt-2 border-t border-slate-100 dark:border-navy-800 flex items-center justify-between gap-3">
+          <div className="pt-2 border-t border-slate-100 dark:border-navy-800 flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => {
@@ -264,164 +179,181 @@ export const MultiChartOverview: React.FC<Props> = ({ data, onOpenCompare }) => 
             </button>
 
             {drillLevel === 'year' && (
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setSelectedYear((y) => Math.max(y - 1, birthYear))}
-                  className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wide transition shadow-sm"
+                  disabled={selectedYear <= minTimelineYear}
+                  onClick={() => openYearLevel(Math.max(selectedYear - 1, minTimelineYear))}
+                  className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 text-white font-bold text-xs uppercase tracking-wide transition shadow-sm"
                 >
                   Previous Year
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSelectedYear((y) => Math.min(y + 1, birthYear + 99))}
-                  className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 text-white font-bold text-xs uppercase tracking-wide transition shadow-sm"
+                  disabled={selectedYear >= maxTimelineYear}
+                  onClick={() => openYearLevel(Math.min(selectedYear + 1, maxTimelineYear))}
+                  className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 text-white font-bold text-xs uppercase tracking-wide transition shadow-sm"
                 >
                   Next Year
+                </button>
+              </div>
+            )}
+
+            {drillLevel === 'daily' && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentPratyantarIndex <= 0}
+                  onClick={() => {
+                    const prev = yearPratyantarData.pratyantarCards[currentPratyantarIndex - 1];
+                    if (prev) openDailyLevel(prev.period);
+                  }}
+                  className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 text-white font-bold text-xs uppercase tracking-wide transition shadow-sm"
+                >
+                  Previous Period
+                </button>
+                <button
+                  type="button"
+                  disabled={currentPratyantarIndex >= yearPratyantarData.pratyantarCards.length - 1}
+                  onClick={() => {
+                    const next = yearPratyantarData.pratyantarCards[currentPratyantarIndex + 1];
+                    if (next) openDailyLevel(next.period);
+                  }}
+                  className="px-4 py-1.5 rounded-md bg-[#3B82F6] hover:bg-blue-600 disabled:opacity-40 text-white font-bold text-xs uppercase tracking-wide transition shadow-sm"
+                >
+                  Next Period
                 </button>
               </div>
             )}
           </div>
         )}
 
-        {/* Level 1 From/To Year Filter Bar (only when in overview) */}
+        {/* Overview Year Filter Bar */}
         {drillLevel === 'overview' && (
           <div className="pt-2 border-t border-slate-100 dark:border-navy-800 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-slate-600 dark:text-slate-400">
             <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
               <span>Date Of Birth:</span>
               <strong className="font-mono text-slate-900 dark:text-white">
-                {formatToDDMMYYYY(data.birthInput.dateOfBirth) || data.birthInput.dateOfBirth}
+                {formatToDDMMYYYY(data.birthInput.dateOfBirth)}
               </strong>
               <span className="mx-2 sm:mx-3 text-slate-300 dark:text-slate-600 font-normal">|</span>
               <span>Time:</span>
               <strong className="font-mono text-slate-900 dark:text-white">
                 {data.birthInput.timeOfBirth
                   ? (data.birthInput.timeOfBirth.length === 5 ? `${data.birthInput.timeOfBirth}:00` : data.birthInput.timeOfBirth)
-                  : '00:00:00Z'}
+                  : '00:00:00'}
               </strong>
             </div>
+
             <div className="flex items-center gap-2">
-              <span>From Year:</span>
+              <label htmlFor="overview-from-year">From Year:</label>
               <input
+                id="overview-from-year"
                 type="number"
-                min={birthYear}
-                max={birthYear + 99}
+                min={minTimelineYear}
+                max={maxTimelineYear}
                 value={fromYear}
-                onChange={(e) => setFromYear(parseInt(e.target.value, 10) || birthYear)}
-                className="w-16 px-1.5 py-0.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded text-center text-xs text-slate-900 dark:text-white font-mono"
+                onChange={(e) => setFromYear(parseInt(e.target.value, 10) || minTimelineYear)}
+                className="w-20 px-1.5 py-0.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded text-center text-xs text-slate-900 dark:text-white font-mono"
               />
             </div>
+
             <div className="flex items-center gap-2">
-              <span>To Year:</span>
+              <label htmlFor="overview-to-year">To Year:</label>
               <input
+                id="overview-to-year"
                 type="number"
                 min={fromYear}
-                max={birthYear + 99}
+                max={maxTimelineYear}
                 value={toYear}
-                onChange={(e) => setToYear(parseInt(e.target.value, 10) || fromYear + 20)}
-                className="w-16 px-1.5 py-0.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded text-center text-xs text-slate-900 dark:text-white font-mono"
+                onChange={(e) => setToYear(parseInt(e.target.value, 10) || Math.min(fromYear + 20, maxTimelineYear))}
+                className="w-20 px-1.5 py-0.5 bg-slate-100 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded text-center text-xs text-slate-900 dark:text-white font-mono"
               />
             </div>
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 italic">
-              Tip: Click on any chart to inspect its 9 Monthly Pratyantar periods!
-            </span>
           </div>
         )}
       </div>
 
-      {/* ================= LEVEL 1: MULTI-YEAR OVERVIEW (PDF Page 1) ================= */}
-      {drillLevel === 'overview' && (
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
-          {/* Natal Card */}
-          <CompactGridCard
-            grid={data.natal.grid}
-            title="NATAL"
-            isNatal={true}
-          />
+      {/* Content View */}
+      {accessibleTableMode ? (
+        <AccessibleGridTable
+          caption={
+            drillLevel === 'overview'
+              ? `Multi-Year Numerology Charts (${formatToDDMMYYYY(data.birthInput.dateOfBirth)})`
+              : drillLevel === 'year'
+              ? `Year ${yearPratyantarData.displayYearRange} — Pratyantar Periods`
+              : `Daily Numerology Charts (${formatToDDMMYYYY(dailyData?.period.startDate)} to ${formatToDDMMYYYY(dailyData?.period.endDate)})`
+          }
+          rows={tableRows}
+        />
+      ) : (
+        <>
+          {drillLevel === 'overview' && (
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+              <CompactGridCard grid={data.natal.grid} title="NATAL" isNatal={true} />
+              {annualCharts.map((item) => (
+                <CompactGridCard
+                  key={item.year}
+                  grid={item.annualGrid}
+                  title={item.title}
+                  mahadashaNumber={item.mahadashaNumber}
+                  personalYearNumber={item.personalYearNumber}
+                  clickable={true}
+                  onClick={() => openYearLevel(item.year)}
+                />
+              ))}
+            </div>
+          )}
 
-          {/* Annual Charts: Clickable to drill down into Year View (Image 1) */}
-          {annualCharts.map((item) => (
-            <CompactGridCard
-              key={item.year}
-              grid={item.annualGrid}
-              title={item.title}
-              mahadashaNumber={item.mahadashaNumber}
-              personalYearNumber={item.personalYearNumber}
-              clickable={true}
-              onClick={() => {
-                setSelectedYear(item.year);
-                setDrillLevel('year');
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* ================= LEVEL 2: YEAR & 9 PRATYANTAR VIEW (IMAGE 1) ================= */}
-      {drillLevel === 'year' && yearPratyantarData && (
-        <div>
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
-            {/* Card 1: NATAL */}
-            <CompactGridCard
-              grid={data.natal.grid}
-              title="NATAL"
-              isNatal={true}
-            />
-
-            {/* Card 2: YEAR Grid */}
-            <CompactGridCard
-              grid={yearPratyantarData.annualGrid}
-              title={yearPratyantarData.yearTitle}
-              isNatal={true}
-            />
-
-            {/* Cards 3 to 11: The 9 Pratyantar Periods (Clickable to drill down into Daily View!) */}
-            {yearPratyantarData.pratyantarCards.map((pCard, idx) => (
+          {drillLevel === 'year' && (
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+              <CompactGridCard grid={data.natal.grid} title="NATAL" isNatal={true} />
               <CompactGridCard
-                key={idx}
-                grid={pCard.grid}
-                title={pCard.title}
-                isNatal={true}
-                clickable={true}
-                onClick={() => {
-                  setSelectedPratyantar(pCard.period);
-                  setDrillLevel('daily');
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ================= LEVEL 3: DAILY VIEW (IMAGE 2) ================= */}
-      {drillLevel === 'daily' && yearPratyantarData && dailyData && (
-        <div>
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
-            {/* Card 1: NATAL */}
-            <CompactGridCard
-              grid={data.natal.grid}
-              title="NATAL"
-              isNatal={true}
-            />
-
-            {/* Card 2: YEAR Grid */}
-            <CompactGridCard
-              grid={yearPratyantarData.annualGrid}
-              title={yearPratyantarData.yearTitle}
-              isNatal={true}
-            />
-
-            {/* Cards 3 onwards: Daily grid for every single day in this Pratyantar period */}
-            {dailyData.dailyCards.map((dCard, idx) => (
-              <CompactGridCard
-                key={idx}
-                grid={dCard.grid}
-                title={dCard.title}
+                grid={yearPratyantarData.annualGrid}
+                title={yearPratyantarData.yearTitle}
+                mahadashaNumber={yearPratyantarData.mahadashaNumber}
+                personalYearNumber={yearPratyantarData.personalYearNumber}
                 isNatal={true}
               />
-            ))}
-          </div>
-        </div>
+              {yearPratyantarData.pratyantarCards.map((pCard, idx) => (
+                <CompactGridCard
+                  key={idx}
+                  grid={pCard.grid}
+                  title={pCard.title}
+                  mahadashaNumber={yearPratyantarData.mahadashaNumber}
+                  personalYearNumber={yearPratyantarData.personalYearNumber}
+                  pratyantarNumber={pCard.pratyantarNumber}
+                  clickable={true}
+                  onClick={() => openDailyLevel(pCard.period)}
+                />
+              ))}
+            </div>
+          )}
+
+          {drillLevel === 'daily' && dailyData && (
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+              <CompactGridCard grid={data.natal.grid} title="NATAL" isNatal={true} />
+              <CompactGridCard
+                grid={yearPratyantarData.annualGrid}
+                title={yearPratyantarData.yearTitle}
+                mahadashaNumber={yearPratyantarData.mahadashaNumber}
+                personalYearNumber={yearPratyantarData.personalYearNumber}
+                isNatal={true}
+              />
+              {dailyData.dailyCards.map((dCard, idx) => (
+                <CompactGridCard
+                  key={idx}
+                  grid={dCard.grid}
+                  title={`${dCard.title} (${dCard.weekday.slice(0, 3)})`}
+                  mahadashaNumber={yearPratyantarData.mahadashaNumber}
+                  personalYearNumber={yearPratyantarData.personalYearNumber}
+                  pratyantarNumber={dailyData.period.pratyantarNumber}
+                  dayLordNumber={dCard.dayLord}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

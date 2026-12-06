@@ -1,18 +1,19 @@
 import React from 'react';
 import type { NumerologyGrid, GridCell } from '../types/index.ts';
+import { formatToDDMMYYYY } from '../utils/dateFormat.ts';
 
 interface Props {
   grid: NumerologyGrid;
   title: string;
   mahadashaNumber?: number | null;
   personalYearNumber?: number | null;
+  pratyantarNumber?: number | null;
+  dayLordNumber?: number | null;
   isNatal?: boolean;
   onClick?: () => void;
   clickable?: boolean;
 }
 
-// Color palette matching the reference charts:
-// Natal: slate/white, Basic: rose/red, Destiny: emerald/green, Mahadasha: purple, Personal Year: orange/amber, Daily/Day Lord: pink/teal
 const SOURCE_TEXT_COLORS: Record<string, string> = {
   natal: 'text-slate-800 dark:text-slate-100',
   basic: 'text-rose-500 dark:text-rose-400 font-bold',
@@ -23,45 +24,25 @@ const SOURCE_TEXT_COLORS: Record<string, string> = {
   day_lord: 'text-rose-500 dark:text-pink-400 font-bold',
 };
 
-// Formats any date or date range to DD-MM-YYYY format
 function formatDisplayTitle(rawTitle: string): string {
   if (!rawTitle) return '';
-  // Check for range like "YYYY-MM-DD - YYYY-MM-DD" or "D/M/YYYY - D/M/YYYY"
   if (rawTitle.includes(' - ')) {
     const [start, end] = rawTitle.split(' - ');
-    return `${formatSingleDate(start)} to ${formatSingleDate(end)}`;
+    return `${formatToDDMMYYYY(start)} to ${formatToDDMMYYYY(end)}`;
   }
-  return formatSingleDate(rawTitle);
-}
-
-function formatSingleDate(str: string): string {
-  const clean = str.trim();
-  // If YYYY-MM-DD
-  const isoMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (isoMatch) {
-    const y = isoMatch[1];
-    const m = isoMatch[2].padStart(2, '0');
-    const d = isoMatch[3].padStart(2, '0');
-    return `${d}-${m}-${y}`;
-  }
-  // If D/M/YYYY
-  const slashMatch = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (slashMatch) {
-    const d = slashMatch[1].padStart(2, '0');
-    const m = slashMatch[2].padStart(2, '0');
-    const y = slashMatch[3];
-    return `${d}-${m}-${y}`;
-  }
-  return clean;
+  return formatToDDMMYYYY(rawTitle);
 }
 
 export const CompactGridCard: React.FC<Props> = ({
   grid,
   title,
+  mahadashaNumber,
+  personalYearNumber,
+  pratyantarNumber,
+  dayLordNumber,
   onClick,
   clickable = false,
 }) => {
-  // Fixed 3x3 layout: row 0 (3,1,9), row 1 (6,7,5), row 2 (2,8,4)
   const rows: GridCell[][] = [[], [], []];
   for (const cell of grid.cells) {
     if (cell.row >= 0 && cell.row < 3) {
@@ -74,48 +55,50 @@ export const CompactGridCard: React.FC<Props> = ({
 
   const formattedTitle = formatDisplayTitle(title);
 
-  // Screen reader accessible summary:
-  const screenReaderSummary = grid.cells
-    .map((c) => {
-      if (c.items.length === 0) return `Position ${c.positionNumber} empty`;
-      return `Position ${c.positionNumber} contains ${c.items.map((i) => `${i.value} (${i.source})`).join(', ')}`;
-    })
-    .join('. ');
+  // Spoken summary of populated cells in grid order (row 0 -> 2)
+  const populatedSummary = rows
+    .flat()
+    .filter((c) => c.items.length > 0)
+    .map((c) => `Cell ${c.positionNumber}: ${c.items.map((i) => `${i.value} (${i.source.replace('_', ' ')})`).join(', ')}`)
+    .join('; ');
+
+  const extraMeta = [
+    mahadashaNumber != null ? `Mahadasha ${mahadashaNumber}` : null,
+    personalYearNumber != null ? `Personal Year ${personalYearNumber}` : null,
+    pratyantarNumber != null ? `Pratyantar ${pratyantarNumber}` : null,
+    dayLordNumber != null ? `Day Lord ${dayLordNumber}` : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const fullAriaLabel = `${formattedTitle} numerology chart.${extraMeta ? ` ${extraMeta}.` : ''} Present numbers: ${populatedSummary || 'None'}.${clickable ? ' Press Enter to open detailed view.' : ''}`;
 
   return (
     <div
       onClick={onClick}
       role={clickable ? 'button' : 'region'}
-      tabIndex={clickable ? 0 : undefined}
+      tabIndex={0}
       onKeyDown={(e) => {
         if (clickable && (e.key === 'Enter' || e.key === ' ')) {
           e.preventDefault();
           onClick?.();
         }
       }}
-      aria-label={`${formattedTitle} numerology chart. ${clickable ? 'Press Enter to open detailed view.' : ''}`}
-      className={`bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700/80 rounded-xl overflow-hidden shadow-sm transition-all duration-150 ${clickable
-        ? 'cursor-pointer hover:border-emerald-500 hover:shadow-md hover:scale-[1.01] focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none'
-        : ''
+      aria-label={fullAriaLabel}
+      className={`bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700/80 rounded-xl overflow-hidden shadow-sm transition-all duration-150 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none ${clickable ? 'cursor-pointer hover:border-emerald-500 hover:shadow-md hover:scale-[1.01]' : ''
         }`}
     >
-      {/* Green Header Banner (Exact match with reference screenshots: #008000) */}
+      {/* Green Header Banner */}
       <div className="bg-[#008000] dark:bg-[#047857] text-white py-1.5 px-2.5 text-center select-none">
-        <div className="text-xs sm:text-sm font-bold tracking-tight leading-tight whitespace-nowrap overflow-hidden text-ellipsis">
+        <div className="text-[11px] sm:text-xs font-bold tracking-tight leading-tight whitespace-nowrap overflow-hidden text-ellipsis">
           {formattedTitle}
         </div>
       </div>
 
-      {/* Screen Reader Only Announcement for Blind Users (TalkBack / VoiceOver / NVDA / JAWS) */}
-      <div className="sr-only" aria-live="off">
-        {`Grid for ${formattedTitle}: ${screenReaderSummary}`}
-      </div>
-
-      {/* 3x3 Table Grid with clean, deterministic divider lines & ARIA accessibility */}
+      {/* Visual 3x3 Table Grid (hidden from linear Tab order so blind users hear 1 clean summary per card instead of 10 stops) */}
       <div
         className="p-1.5 sm:p-2 bg-white dark:bg-navy-950/60"
-        role="grid"
-        aria-label={`3 by 3 Numerology Grid for ${formattedTitle}`}
+        aria-hidden="true"
       >
         <div className="grid grid-cols-3 border border-slate-200 dark:border-navy-800 rounded-lg overflow-hidden">
           {rows.flatMap((rowCells, rIdx) =>
@@ -124,23 +107,14 @@ export const CompactGridCard: React.FC<Props> = ({
               const hasRightBorder = cIdx < 2;
               const hasBottomBorder = rIdx < 2;
 
-              const cellLabel = `Row ${rIdx + 1}, Column ${cIdx + 1}, Position ${cell.positionNumber}: ${hasNumbers
-                ? cell.items.map((i) => `${i.value} (${i.source})`).join(', ')
-                : 'Empty'
-                }`;
-
               return (
                 <div
                   key={cell.positionNumber}
-                  role="gridcell"
-                  tabIndex={0}
-                  aria-label={cellLabel}
-                  className={`h-9 sm:h-10 flex items-center justify-center p-0.5 bg-white dark:bg-navy-900/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 focus-visible:outline-none ${hasRightBorder ? 'border-r border-slate-200 dark:border-navy-800' : ''
-                    } ${hasBottomBorder ? 'border-b border-slate-200 dark:border-navy-800' : ''
-                    }`}
+                  className={`h-9 sm:h-10 flex items-center justify-center p-0.5 bg-white dark:bg-navy-900/80 ${hasRightBorder ? 'border-r border-slate-200 dark:border-navy-800' : ''
+                    } ${hasBottomBorder ? 'border-b border-slate-200 dark:border-navy-800' : ''}`}
                   title={`Position ${cell.positionNumber}${hasNumbers
-                    ? `: ${cell.items.map((i) => `${i.value} (${i.source})`).join(', ')}`
-                    : ': Empty'
+                      ? `: ${cell.items.map((i) => `${i.value} (${i.source})`).join(', ')}`
+                      : ': Empty'
                     }`}
                 >
                   {hasNumbers ? (
@@ -155,7 +129,7 @@ export const CompactGridCard: React.FC<Props> = ({
                       ))}
                     </span>
                   ) : (
-                    <span className="text-slate-300 dark:text-navy-700 text-xs select-none" aria-hidden="true">
+                    <span className="text-slate-300 dark:text-navy-700 text-xs select-none">
                       &nbsp;
                     </span>
                   )}

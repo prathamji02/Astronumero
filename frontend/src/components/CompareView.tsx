@@ -3,20 +3,7 @@ import { apiRequest } from '../services/api.ts';
 import type { UserSubscription } from '../types/index.ts';
 import { Layers, ArrowRight } from 'lucide-react';
 import { NumerologyGridCard } from './NumerologyGridCard.tsx';
-
-function formatToDDMMYYYY(dateStr: string): string {
-  if (!dateStr) return '';
-  const clean = String(dateStr).split('T')[0].trim();
-  const parts = clean.split('-');
-  if (parts.length === 3) {
-    if (parts[0].length === 4) {
-      return `${parts[2].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[0]}`;
-    } else if (parts[2].length === 4) {
-      return `${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}-${parts[2]}`;
-    }
-  }
-  return clean;
-}
+import { formatToDDMMYYYY } from '../utils/dateFormat.ts';
 
 interface Props {
   subscription?: UserSubscription | null;
