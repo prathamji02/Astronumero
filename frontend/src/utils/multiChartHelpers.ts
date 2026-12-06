@@ -1,4 +1,5 @@
-import type { CalculatedData, NumerologyGrid, PratyantarPeriod, MahadashaPeriod } from '../types/index.ts';
+import type { CalculatedData, NumerologyGrid, PratyantarPeriod } from '../types/index.ts';
+import type { MahadashaPeriod } from '../../../shared/src/index.ts';
 import { formatToDDMMYYYY } from './dateFormat.ts';
 import type { AccessibleGridRow } from '../components/AccessibleGridTable.tsx';
 import {
